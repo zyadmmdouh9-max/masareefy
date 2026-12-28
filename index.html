@@ -59,6 +59,7 @@ form{background:var(--card);border-radius:28px;padding:26px 24px 24px;box-shadow
 #err{color:var(--act);font-size:14px;font-weight:500}
 .save{height:56px;border:0;border-radius:18px;background:var(--act);color:var(--acton);font-weight:600;font-size:17px;margin-top:auto;transition:transform .15s,filter .2s}.save:hover{filter:brightness(1.08);transform:translateY(-1px)}.save:active{transform:scale(.98)}
 .link{border:0;background:none;color:var(--ink2);height:44px;text-decoration:underline;text-underline-offset:4px}
+#gs{font-size:14px;color:var(--ink2);text-align:center}
 .dash{position:relative;background:var(--wine);color:#fff;border-radius:28px;padding:24px clamp(18px,3vw,34px) 24px;display:flex;flex-direction:column;box-shadow:var(--sh);animation:rise .6s .08s cubic-bezier(.2,.8,.2,1) both}
 .glow{position:absolute;inset:0;border-radius:28px;overflow:hidden;pointer-events:none}
 .glow i{position:absolute;width:640px;height:640px;border-radius:50%;background:radial-gradient(closest-side,#c63a5b8c,#c63a5b00);top:-300px;inset-inline-end:-170px;animation:drift 16s ease-in-out infinite alternate}
@@ -113,7 +114,7 @@ form{background:var(--card);border-radius:28px;padding:26px 24px 24px;box-shadow
 <p id="err" role="alert" hidden></p>
 <button class="save" id="save"></button>
 <button class="link" type="button" id="cancel" data-t="cancel" hidden>إلغاء التعديل</button>
-<button type="button" id="gs"><i></i><span></span></button>
+<p id="gs" role="status" hidden></p>
 </form>
 <section class="dash">
 <div class="glow"><i></i><i></i></div>
@@ -264,14 +265,6 @@ position:relative;isolation:isolate;color:var(--t1);background:#060914;padding:1
 <button type="button" id="csv" data-t="csv"></button><button type="button" id="bak" data-t="bak"></button><button type="button" id="res" data-t="res"></button><button type="button" id="wipe"></button>
 <input type="file" id="file" accept=".json,application/json" hidden>
 </div></footer>
-<style>
-#gs{min-height:44px;border:0;background:none;color:var(--ink2);font-size:14px;display:flex;align-items:center;justify-content:center;gap:9px;border-radius:14px;margin-top:-6px}#gs:hover{background:var(--soft);color:var(--ink)}
-#gs i{width:9px;height:9px;border-radius:50%;background:var(--ink2);flex:none}#gs[data-s=ok] i{background:#1c9a6c}#gs[data-s=wait] i{background:#d99a1e}#gs[data-s=bad] i{background:var(--act)}
-#gsd{border:0;border-radius:28px;background:var(--card);color:var(--ink);padding:26px;width:min(460px,calc(100vw - 32px));box-shadow:0 30px 80px #1a030b99}#gsd::backdrop{background:#1a030b8c}#gsd[open]{animation:pop .25s both}
-#gsd form{all:unset;display:grid;gap:14px}#gsd p{font-size:15px;color:var(--ink2)}#gsd .er{color:var(--act);font-weight:500}#gsu{direction:ltr;text-align:left}
-#gsd .b{display:flex;flex-wrap:wrap;gap:10px}#gsd .b button{flex:1 1 auto;min-height:50px;border:0;border-radius:16px;background:var(--soft);font-weight:500;padding:4px 18px}#gsd .b .k{background:var(--act);color:var(--acton)}#gsd button:disabled{opacity:.5;cursor:default}
-</style>
-<dialog id="gsd" aria-labelledby="gst"><form method="dialog" novalidate><h2 id="gst" data-t="gst"></h2><p id="gsm"></p><div class="f"><label for="gsu" data-t="gsl"></label><input id="gsu" type="url" inputmode="url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec"></div><p class="er" id="gse" role="alert" hidden></p><div class="b"><button type="submit" class="k" id="gsk"></button><button type="button" id="gsa" data-t="gsa"></button><button type="button" id="gsx" data-t="gsx"></button><button type="button" id="gsc" data-t="gsc"></button></div></form></dialog>
 <div id="cal" role="dialog" hidden></div>
 <div id="toast" role="status" hidden><span></span><button type="button"></button></div>
 
@@ -595,37 +588,22 @@ $('ylang').onclick=()=>$('lang').onclick();
 /* ================= Google Sheets link =================
    One way: save, edit and delete in the log go to the sheet.
    Backup, restore, "delete all" and the dashboard never touch it. */
-Object.assign(T.ar,{gst:'ربط جوجل شيت',gsl:'رابط الـ Web app',gsk:'اربط',gsn:'ابعت دلوقتي',gsa:'ابعت المسجل قبل كده',gsx:'فك الربط',gsc:'إغلاق',
-gs0:'اربط بجوجل شيت',gsok:'مربوط بجوجل شيت',gsw:n=>`${n} مستني يتبعت لجوجل شيت`,gsg:'بيتبعت لجوجل شيت…',gsb:n=>`جوجل شيت مش بيرد، ${n} مستني`,
-gsm0:'الصق الرابط اللي طلعلك من جوجل شيت بعد الـ Deploy.',gsm1:'مربوط. أي تسجيل أو تعديل أو حذف بيروح للشيت لوحده.',
-gsu:'الرابط ده مش مظبوط. لازم يبدأ بـ script.google.com وينتهي بـ ‎/exec',gsf:'ماعرفتش أوصل للشيت. اتأكد من النت، وإن Who has access متحددة Anyone.',gsr:'الشيت رد بخطأ: ',gsd:'اتربط بجوجل شيت'});
-Object.assign(T.en,{gst:'Link Google Sheets',gsl:'Web app link',gsk:'Link',gsn:'Send now',gsa:'Send earlier expenses',gsx:'Unlink',gsc:'Close',
-gs0:'Link Google Sheets',gsok:'Linked to Google Sheets',gsw:n=>`${n} waiting to go to Google Sheets`,gsg:'Sending to Google Sheets…',gsb:n=>`Google Sheets is not answering, ${n} waiting`,
-gsm0:'Paste the link you got from Google Sheets after Deploy.',gsm1:'Linked. Every add, edit and delete goes to the sheet by itself.',
-gsu:'That link is not right. It must start with script.google.com and end with /exec',gsf:'Could not reach the sheet. Check your connection, and that Who has access is set to Anyone.',gsr:'The sheet answered with an error: ',gsd:'Google Sheets linked'});
-const KG='masareefy.sheet',KO='masareefy.outbox',GU=/^https:\/\/script\.google\.com\/(a\/)?macros\/([\w.-]+\/)?s\/[\w-]+\/exec$/;
-const GDEF='https://script.google.com/macros/s/AKfycby2l_FkQr-kXTDAGRruRfM8u8321zaDVZ4mu416Y3LdloCfbZ4hjgYbOErLBCNgAZly/exec';
-let gUrl=get(KG,GDEF),gBox=get(KO,{}),gBusy=false,gBad=false,gErr='';if(typeof gUrl!=='string'||!GU.test(gUrl))gUrl='';if(!gBox||typeof gBox!=='object'||Array.isArray(gBox))gBox={};
-const gLoad=()=>{if(canStore)gBox=get(KO,{})},gKeep=()=>put(KO,gBox),gN=()=>Object.keys(gBox).length;
-function gShow(){const n=gN(),b=$('gs');b.dataset.s=!gUrl?'':gBad&&n?'bad':n?'wait':'ok';b.lastElementChild.textContent=!gUrl?t('gs0'):gBusy?t('gsg'):!n?t('gsok'):gBad?t('gsb')(n):t('gsw')(n);
-$('gsm').textContent=t(gUrl?'gsm1':'gsm0');$('gsk').textContent=t(gUrl?'gsn':'gsk');$('gsa').hidden=!gUrl||!data.length;$('gsx').hidden=!gUrl;$('gsk').disabled=gBusy}
-async function gPost(url,ops){const body=JSON.stringify({ops}),r=await fetch(url,{method:'POST',body,keepalive:body.length<15000,signal:AbortSignal.timeout?.(40000)}),j=await r.json();if(!j.ok||j.app!=='masareefy'){const e=Error(String(j.error||'?').slice(0,160));e.sheet=true;throw e}}
+T.ar.gsb=n=>n===1?'فيه تغيير لسه ماوصلش للشيت، وهيتبعت لوحده.':`فيه ${n} تغييرات لسه ماوصلتش للشيت، وهتتبعت لوحدها.`;
+T.en.gsb=n=>n===1?'1 change has not reached the sheet yet. It will be sent by itself.':`${n} changes have not reached the sheet yet. They will be sent by themselves.`;
+const KO='masareefy.outbox',GURL='https://script.google.com/macros/s/AKfycby2l_FkQr-kXTDAGRruRfM8u8321zaDVZ4mu416Y3LdloCfbZ4hjgYbOErLBCNgAZly/exec';
+let gBox=get(KO,{}),gBusy=false,gBad=false;const gFix=()=>{if(!gBox||typeof gBox!=='object'||Array.isArray(gBox))gBox={}};gFix();
+try{localStorage.removeItem('masareefy.sheet')}catch(e){}
+const gLoad=()=>{if(canStore){gBox=get(KO,{});gFix()}},gKeep=()=>put(KO,gBox),gN=()=>Object.keys(gBox).length;
+// shown only when something could not be sent
+function gShow(){const n=gN();$('gs').hidden=!(gBad&&n);$('gs').textContent=n?t('gsb')(n):''}
+async function gPost(ops){const body=JSON.stringify({ops}),r=await fetch(GURL,{method:'POST',body,keepalive:body.length<15000,signal:AbortSignal.timeout?.(40000)}),j=await r.json();if(!j.ok||j.app!=='masareefy')throw Error(j.error||'sheet')}
 // one waiting change per expense: the newest wins, and the sheet matches rows by id
-function gPush(type,list){if(!gUrl||!list.length)return;gLoad();for(const e of list)gBox[e.id]={k:uid(),type,...(type==='save'?{entry:{date:e.date,name:e.name,item:e.item,qty:e.qty,amount:e.amount}}:{})};gKeep();gShow();gSend()}
-async function gSend(){if(gBusy||!gUrl)return;gLoad();if(!gN()){gBad=false;return gShow()}gBusy=true;gErr='';gShow();const url=gUrl;
-try{while(gUrl===url&&gN()){const part=Object.entries(gBox).slice(0,200);await gPost(url,part.map(([id,o])=>({id,type:o.type,entry:o.entry})));if(gUrl!==url)break;gLoad();for(const[id,o]of part)if(gBox[id]?.k===o.k)delete gBox[id];gKeep();gBad=false;gShow()}}catch(e){gBad=true;gErr=e.sheet?t('gsr')+e.message:t('gsf')}
-gBusy=false;gShow();if(gUrl&&gUrl!==url)gSend()}
-const gMsg=m=>{$('gse').textContent=m;$('gse').hidden=!m};
-$('gs').onclick=()=>{$('gsu').value=gUrl||GDEF;gMsg(gBad&&gN()?gErr:'');gShow();$('gsd').showModal()};
-$('gsc').onclick=()=>$('gsd').close();
-$('gsx').onclick=()=>{gUrl='';gBox={};gBad=false;put(KG,'');gKeep();$('gsu').value='';gMsg('');gShow()};
-$('gsa').onclick=()=>{gPush('save',data);$('gsd').close()};
-$('gsd').firstElementChild.onsubmit=async e=>{e.preventDefault();if(gBusy)return;const u=$('gsu').value.trim();if(!GU.test(u))return gMsg(t('gsu'));gMsg('');
-if(u===gUrl){await gSend();if(gBad)gMsg(gErr);else $('gsd').close();return}
-gBusy=true;gShow();let m='';try{await gPost(u,[])}catch(x){m=x.sheet?t('gsr')+x.message:t('gsf')}gBusy=false;
-if(m){gShow();return gMsg(m)}gUrl=u;put(KG,u);gBad=false;gShow();$('gsd').close();toast(t('gsd'));gSend()};
+function gPush(type,list){if(!list.length)return;gLoad();for(const e of list)gBox[e.id]={k:uid(),type,...(type==='save'?{entry:{date:e.date,name:e.name,item:e.item,qty:e.qty,amount:e.amount}}:{})};gKeep();gShow();gSend()}
+async function gSend(){if(gBusy)return;gLoad();if(!gN()){gBad=false;return gShow()}gBusy=true;
+try{while(gN()){const part=Object.entries(gBox).slice(0,200);await gPost(part.map(([id,o])=>({id,type:o.type,entry:o.entry})));gLoad();for(const[id,o]of part)if(gBox[id]?.k===o.k)delete gBox[id];gKeep();gBad=false}}catch(e){gBad=true;console.warn('sheet:',e.message)}
+gBusy=false;gShow()}
 addEventListener('online',gSend);setInterval(()=>{if(gN())gSend()},60000);document.addEventListener('visibilitychange',()=>document.hidden||gSend());
-addEventListener('storage',e=>{if(e.key===KG){gUrl=get(KG,GDEF);if(!GU.test(gUrl))gUrl='';gShow()}if(e.key===KO){gLoad();gShow()}});
+addEventListener('storage',e=>{if(e.key===KO){gLoad();gShow()}});
 
 const start=d=>{$('name').value=d?.name??S.name;if(d?.item!==undefined){for(const i of['item','qty','amt'])$(i).value=d[i];touched=!!d.touched;$('date').value=d.touched?d.date:today();editId=data.some(x=>x.id===d.editId)?d.editId:null}words();draw()};
 const hot=window.claude?.hot;
